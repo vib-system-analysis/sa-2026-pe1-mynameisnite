@@ -1,0 +1,88 @@
+{UTF-8}
+********************************************************
+	.Control
+********************************************************~
+		Simulation Control
+	|
+********************************************************
+	INITIAL TIME = 0
+		~ Day
+		~		|
+	FINAL TIME = 60
+		~ Day
+		~		|
+	TIME STEP = 0.02
+		~ Day
+		~		|
+	SAVEPER = TIME STEP
+		~ Day
+		~		|
+********************************************************
+	.Pending feedback queue = INTEG (Incoming requests - Completed feedbacks, Initial pending requests)
+		~ request
+		~ Queue of user requests waiting for English-practice feedback.
+		|
+	.Perceived queue = INTEG ((Pending feedback queue - Perceived queue) / Feedback delay, Initial perceived queue)
+		~ request
+		~ First-order information delay between the actual queue and the signal used to adjust capacity.
+		|
+	.Daily service capacity = INTEG ((Desired service capacity - Daily service capacity) / Capacity adjustment time, Initial service capacity)
+		~ request/Day
+		~ Available effective throughput, adjusted gradually in response to perceived queue.
+		|
+	.Incoming requests = Requests per day
+		~ request/Day
+		~ Constant arrival rate for each scenario.
+		|
+	.Completed feedbacks = MIN(Pending feedback queue / Service time, Daily service capacity)
+		~ request/Day
+		~ Processing is limited by both work waiting and available throughput.
+		|
+	.Desired service capacity = MIN(Maximum service capacity, MAX(0, Baseline service capacity + Capacity response gain * (Perceived queue - Target queue)))
+		~ request/Day
+		~ Proportional capacity response to the delayed queue signal.
+		|
+	.Requests per day = 6
+		~ request/Day
+		~ Assumption; no product analytics are available.
+		|
+	.Service time = 1 / 72
+		~ Day
+		~ Assumed 20 minutes per feedback request.
+		|
+	.Baseline service capacity = 6
+		~ request/Day
+		~ Assumption; not measured.
+		|
+	.Target queue = 0.2
+		~ request
+		~ Assumed average queue target.
+		|
+	.Initial pending requests = 2
+		~ request
+		~ Common initial backlog disturbance for all scenarios.
+		|
+	.Initial perceived queue = 0.2
+		~ request
+		~ Initial perceived value before the backlog disturbance is noticed.
+		|
+	.Initial service capacity = 6
+		~ request/Day
+		~ Initial capacity.
+		|
+	.Feedback delay = 2
+		~ Day
+		~ Assumed perception delay; use 4 for the doubled-delay scenario.
+		|
+	.Capacity adjustment time = 2
+		~ Day
+		~ Assumed time to change effective capacity.
+		|
+	.Capacity response gain = 0.8
+		~ (request/Day)/request
+		~ Assumed proportional response gain.
+		|
+	.Maximum service capacity = 24
+		~ request/Day
+		~ Assumed capacity ceiling.
+		|
